@@ -472,11 +472,12 @@ summary { color: var(--ink); cursor: pointer; }
 .decision-board { color: #f6ecd7; background: var(--chart); min-width: 0; }
 .decision-caption { padding: .7rem clamp(1rem, 2.5vw, 1.7rem); color: #e8f0e2; background: #113b3a; line-height: 1.45; }
 .decision-controls { min-width: 0; }
-.decision-choice-set { padding: 0; border: 0; margin: 0; min-width: 0; }
+.decision-choice-set { padding: 0; border: 0; margin: 1.15rem 0 0; min-width: 0; }
 .decision-choice-set legend { padding: 0; color: var(--ink); font: 400 1.45rem/1.15 var(--serif); }
 .decision-choice-set .st-choices { margin-top: .6rem; }
 .exercise-choice[aria-pressed="true"]::before { content: "✓"; margin-inline-end: .45em; }
-.decision-player { margin-block-start: 1.1rem; }
+.decision-board { scroll-margin-block-start: .55rem; }
+.decision-controls:has(> .decision-player[hidden]):has(> .attempt-actions[hidden]) { display: none; }
 .decision-outcome:not(:empty) { margin-top: 1.15rem; padding-left: .8rem; border-left: 3px solid var(--brass); }
 .attempt-actions { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin-top: .65rem; }
 .text-button { border: 0; background: transparent; padding: .38rem 0; min-height: 44px; text-underline-offset: .22em; text-decoration: underline; color: var(--ink); font-size: .93rem; text-align: left; }

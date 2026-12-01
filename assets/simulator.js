@@ -243,8 +243,8 @@
     function tick(now) {
       if (!playing) return;
       if (lastTime) {
-        frameCursor += Math.min(60, now - lastTime) * 1.55 / (STEP * 1000);
-        currentFrame = Math.min(frameLimit, Math.floor(frameCursor));
+        frameCursor = Math.min(frameLimit, frameCursor + Math.min(60, now - lastTime) * 1.55 / (STEP * 1000));
+        currentFrame = Math.floor(frameCursor);
       }
       lastTime = now;
       render();
@@ -258,8 +258,7 @@
       if (!path()) return;
       pauseActiveExercise?.();
       pauseActiveExercise = pausePlayback;
-      if (currentFrame >= frameLimit) currentFrame = 0;
-      frameCursor = currentFrame;
+      if (currentFrame >= frameLimit) frameCursor = currentFrame = 0;
       lastTime = 0;
       playing = true;
       animationId = requestAnimationFrame(tick);
@@ -509,12 +508,27 @@
         y: height / 2 + (point.y - (top + bottom) / 2) * scale
       });
       const current = sample();
-      const own = project(current.own);
-      const foe = project(current.foe);
-      plotChart(width, height, water);
-      drawSectors(foe, current.foe.heading, GUN_RANGE * scale, palette.foe, current.foeShot ? current.foeSide : 0, true);
-      drawSectors(own, current.own.heading, GUN_RANGE * scale, palette.own, current.ownShot ? current.ownSide : 0, false);
       const route = path();
+      const next = route?.[currentFrame + 1];
+      // Draw between physics samples without changing shot windows or maneuver scores.
+      function pose(key) {
+        const from = current[key];
+        if (!next) return from;
+        const part = frameCursor - currentFrame;
+        const to = next[key];
+        return {
+          x: from.x + (to.x - from.x) * part,
+          y: from.y + (to.y - from.y) * part,
+          heading: from.heading + (to.heading - from.heading) * part
+        };
+      }
+      const ownPose = pose("own");
+      const foePose = pose("foe");
+      const own = project(ownPose);
+      const foe = project(foePose);
+      plotChart(width, height, water);
+      drawSectors(foe, foePose.heading, GUN_RANGE * scale, palette.foe, current.foeShot ? current.foeSide : 0, true);
+      drawSectors(own, ownPose.heading, GUN_RANGE * scale, palette.own, current.ownShot ? current.ownSide : 0, false);
       if (route) {
         drawTrack(route, "foe", project, true);
         drawTrack(route, "own", project, false);
@@ -531,8 +545,8 @@
         ctx.lineWidth = 2;
         ctx.stroke();
       }
-      drawVessel(foe, current.foe.heading, palette.foe, active.galleon);
-      drawVessel(own, current.own.heading, palette.own, false);
+      drawVessel(foe, foePose.heading, palette.foe, active.galleon);
+      drawVessel(own, ownPose.heading, palette.own, false);
     }
 
     const chapterId = root.closest(".chapter").id;
@@ -551,6 +565,7 @@
       stop();
       moveIndex = index;
       currentFrame = reducedMotion.matches ? active.paths[index].length - 1 : 0;
+      frameCursor = currentFrame;
       updateChoices();
       if (!reducedMotion.matches) start();
     }));
@@ -561,8 +576,13 @@
     timeRange.addEventListener("input", () => {
       stop();
       currentFrame = Number(timeRange.value);
+      frameCursor = currentFrame;
       render();
       updatePlayback();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && playing) pausePlayback();
     });
 
     updateChoices();

@@ -7,9 +7,10 @@
   const lastStep = Math.max(0, frames.length - 1);
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   // Each situation retains the last choice and where the reader stopped.
-  const attempts = lesson.variants.map(() => ({ choice: null, step: 0 }));
+  const attempts = lesson.variants.map(() => ({ choice: null, progress: 0 }));
   let variant = 0;
-  let timer = null;
+  let animationId = null;
+  let lastTime = null;
 
   root.innerHTML = `
     <div class="exercise-brief decision-intro">
@@ -17,21 +18,21 @@
       <h2 class="decision-question"></h2>
       <div class="variant-options" role="group" aria-label="Wybierz sytuację"></div>
       <p class="decision-situation"></p>
+      <fieldset class="decision-choice-set"><legend>Twoja decyzja</legend><div class="st-choices"></div></fieldset>
     </div>
     <figure class="decision-figure">
       <div class="decision-board" aria-hidden="true"></div>
       <figcaption class="decision-caption"></figcaption>
     </figure>
     <div class="exercise-controls decision-controls">
-      <fieldset class="decision-choice-set"><legend>Twoja decyzja</legend><div class="st-choices"></div></fieldset>
-      <div class="decision-outcome" aria-live="polite" aria-atomic="true"></div>
       <div class="decision-player st-player" hidden>
         <button type="button" class="button playback-button" data-action="play"></button>
         <div class="st-scrub">
-          <label for="przebieg">Przebieg <output for="przebieg"></output></label>
-          <input id="przebieg" class="st-time" type="range" min="0" step="1" value="0">
+          <label for="przebieg">Przebieg <output for="przebieg" aria-live="off"></output></label>
+          <input id="przebieg" class="st-time" type="range" min="0" step="0.01" value="0">
         </div>
       </div>
+      <div class="decision-outcome" aria-live="polite" aria-atomic="true"></div>
       <div class="attempt-actions" hidden>
         <button class="text-button" type="button" data-action="other"></button>
         <button class="text-button" type="button" data-action="reset">Powtórz tę próbę</button>
@@ -66,19 +67,21 @@
       button.type = "button";
       button.className = className;
       button.textContent = label;
-      button.addEventListener("click", () => action(index));
+      button.addEventListener("click", event => action(index, event));
       container.append(button);
       return button;
     });
   }
 
   function stop() {
-    window.clearInterval(timer);
-    timer = null;
+    cancelAnimationFrame(animationId);
+    animationId = null;
+    lastTime = null;
   }
 
-  function draw() {
-    lesson.render(board, { variant, ...attempts[variant] });
+  function sceneState() {
+    const { choice, progress } = attempts[variant];
+    return { variant, choice, progress, step: Math.floor(progress) };
   }
 
   function updateComparison() {
@@ -89,7 +92,7 @@
       return;
     }
     if (!comparison.open) return;
-    const step = attempts[variant].step;
+    const step = Math.floor(attempts[variant].progress);
     find(".comparison-frame").textContent = frames.length ? "Obie próby na etapie „" + frames[step] + "”" : "";
     const items = attempts.map(({choice}, index) => {
       const row = document.createElement("div");
@@ -104,20 +107,22 @@
   }
 
   function render() {
-    const { choice, step } = attempts[variant];
+    const state = sceneState();
+    const { choice, step, progress } = state;
     const answered = choice !== null;
     const finished = answered && step === lastStep;
     variantButtons.forEach((button, index) => button.setAttribute("aria-pressed", index === variant));
     choiceButtons.forEach((button, index) => button.setAttribute("aria-pressed", index === choice));
     scene.textContent = lesson.variants[variant].situation;
     caption.textContent = lesson.caption(variant, choice, step);
-    draw();
+    lesson.render(board, state);
+    lesson.animate?.(board, state);
     playback.hidden = !answered || lastStep === 0;
-    range.value = step;
+    range.value = progress.toFixed(2);
     const frame = frames[step] || "";
     find("output").textContent = frame;
     range.setAttribute("aria-valuetext", frame + ". " + caption.textContent);
-    play.textContent = timer !== null ? "Pauza" : finished ? "Odtwórz ponownie" : "Odtwórz";
+    play.textContent = animationId !== null ? "Pauza" : finished ? "Odtwórz ponownie" : "Odtwórz";
     const feedback = finished ? lesson.result(variant, choice) : "";
     if (outcome.textContent !== feedback) outcome.textContent = feedback;
     actions.hidden = !answered;
@@ -125,23 +130,41 @@
     updateComparison();
   }
 
+  function advance(now) {
+    const attempt = attempts[variant];
+    const previousStep = Math.floor(attempt.progress);
+    const elapsed = lastTime === null ? 0 : Math.min(now - lastTime, 80);
+    attempt.progress = Math.min(lastStep, attempt.progress + elapsed / (lesson.stageDuration || 2200));
+    lastTime = now;
+    if (attempt.progress === lastStep) stop();
+    else animationId = requestAnimationFrame(advance);
+
+    if (previousStep !== Math.floor(attempt.progress)) render();
+    else {
+      lesson.animate?.(board, sceneState());
+      range.value = attempt.progress.toFixed(2);
+    }
+  }
+
   function start() {
     stop();
-    if (attempts[variant].step === lastStep) attempts[variant].step = 0;
-    timer = window.setInterval(() => {
-      const current = attempts[variant];
-      current.step += 1;
-      if (current.step === lastStep) stop();
-      render();
-    }, 1400);
+    if (attempts[variant].progress === lastStep) attempts[variant].progress = 0;
+    animationId = requestAnimationFrame(advance);
     render();
   }
 
-  function choose(index) {
+  function choose(index, event) {
     stop();
-    attempts[variant] = { choice: index, step: reducedMotion.matches ? lastStep : 0 };
+    attempts[variant] = { choice: index, progress: reducedMotion.matches ? lastStep : 0 };
     if (lastStep && !reducedMotion.matches) start();
     else render();
+    if (event.detail && !reducedMotion.matches) {
+      const bounds = board.getBoundingClientRect();
+      const visible = Math.min(innerHeight, bounds.bottom) - Math.max(0, bounds.top);
+      if (visible < .8 * Math.min(innerHeight, bounds.height)) {
+        board.scrollIntoView({ block: "start", behavior: "smooth" });
+      }
+    }
   }
 
   function changeVariant(index) {
@@ -153,12 +176,24 @@
   const variantButtons = buttons(find(".variant-options"), lesson.variants.map(v => v.label), "variant-option", changeVariant);
   const choiceButtons = buttons(find(".st-choices"), lesson.choices, "button exercise-choice", choose);
   play.addEventListener("click", () => {
-    if (timer === null) start();
+    if (animationId === null) start();
     else { stop(); render(); }
   });
   range.addEventListener("input", () => {
     stop();
-    attempts[variant].step = Number(range.value);
+    attempts[variant].progress = Number(range.value);
+    render();
+  });
+  // Pointer scrubbing can inspect a moving detail. Arrow keys visit the named stages.
+  range.addEventListener("keydown", event => {
+    const forwards = event.key === "ArrowRight" || event.key === "ArrowUp";
+    const backwards = event.key === "ArrowLeft" || event.key === "ArrowDown";
+    if (!forwards && !backwards) return;
+    event.preventDefault();
+    stop();
+    const attempt = attempts[variant];
+    attempt.progress = forwards ? Math.min(lastStep, Math.floor(attempt.progress) + 1)
+      : Math.max(0, Math.ceil(attempt.progress) - 1);
     render();
   });
   other.addEventListener("click", () => {
@@ -167,16 +202,19 @@
   });
   reset.addEventListener("click", () => {
     stop();
-    attempts[variant] = { choice: null, step: 0 };
+    attempts[variant] = { choice: null, progress: 0 };
     render();
     variantButtons[variant].focus();
   });
   reducedMotion.addEventListener("change", () => {
-    if (reducedMotion.matches && timer !== null) {
+    if (reducedMotion.matches && animationId !== null) {
       stop();
-      attempts[variant].step = lastStep;
+      attempts[variant].progress = lastStep;
       render();
     }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && animationId !== null) { stop(); render(); }
   });
   window.addEventListener("pagehide", stop);
   window.addEventListener("pageshow", render);

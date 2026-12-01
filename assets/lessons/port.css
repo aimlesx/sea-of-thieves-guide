@@ -1,101 +1,69 @@
 .port-store,
 .port-chart {
-  color: #faefd7;
-  background: url("../paper-grain.png"), linear-gradient(120deg, #173e3a, var(--chart));
-  padding: clamp(.85rem, 3vw, 1.65rem);
+  color: #fbefd2;
+  background: url("../paper-grain.png"), linear-gradient(114deg, #173e39, #173531);
   font-family: var(--sans);
 }
-.port-board-title,
-.port-table-title {
-  color: #faefd7;
-  font: 400 clamp(1.05rem, 2.1vw, 1.35rem)/1.2 var(--serif);
-  margin: 0;
-}
-.port-board-title { text-align: center; }
-.port-shelves {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .45rem;
-  max-width: 33rem;
-  margin: .55rem auto 1.15rem;
-}
-.port-supply {
-  display: grid;
-  justify-items: center;
-  align-content: end;
-  padding: .2rem .1rem .5rem;
-  border-bottom: 2px solid #799280;
-}
-.port-supply.port-picked { border-bottom-color: var(--risk); }
-.port-supply canvas { display: block; width: min(100%, 7.7rem); height: auto; }
-.port-supply strong { color: #fbf1d8; font: 400 clamp(1.05rem, 2.4vw, 1.38rem)/1.3 var(--serif); }
-.port-supply > span { color: #d3ddc8; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.port-shelves,
+.port-tables,
 .port-inventory {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .7rem;
-  margin-inline: auto;
-  max-width: 33rem;
+  min-width: 0;
 }
-.port-inventory p { padding: .15rem 0 .15rem .65rem; border-left: 2px solid #c6a567; }
-.port-inventory span { display: block; font-size: .85rem; line-height: 1.35; color: #d3ddc8; }
-.port-inventory strong { font-size: .95rem; font-weight: 650; color: #fff3d4; }
-.port-tables {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(.5rem, 2vw, 1.4rem);
-  max-width: 44rem;
-  margin: 0 auto;
+.port-shelves { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.port-supply { min-width: 0; }
+.port-supply + .port-supply { border-inline-start: 1px solid #87794d; }
+.port-supply-view { position: relative; overflow: hidden; aspect-ratio: 1; background: #654d37; }
+.port-painted-scene,
+.port-reach { position: absolute; inset: 0; width: 100%; height: 100%; }
+.port-painted-scene {
+  background-image: url("./port-stations.webp");
+  background-position: var(--position) center;
+  background-size: 300% 100%;
+  background-repeat: no-repeat;
 }
+.port-reach { display: block; }
+.port-supply-label {
+  position: relative;
+  padding: .62rem clamp(.35rem, 1.6vw, 1.25rem) .74rem;
+  border-block-start: 3px solid #677c68;
+}
+.port-picked .port-supply-label { border-color: var(--risk); background: #32493d; }
+.port-supply-label > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .05rem .3rem; }
+.port-supply-label strong { color: #fff3d4; font: 400 clamp(1.05rem, 2.4vw, 1.43rem)/1.2 var(--serif); }
+.port-supply-label b { font-size: .88rem; font-weight: 600; font-variant-numeric: tabular-nums; color: #f0dfb8; white-space: nowrap; }
+.port-supply-label small { color: #d3ddc8; font-size: .83rem; line-height: 1.25; display: block; margin-top: .22rem; }
+.port-inventory {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .6rem;
+  padding: .65rem clamp(.75rem, 2.2vw, 1.45rem);
+  border-block-start: 1px solid #688274;
+  background: #143834;
+}
+.port-inventory span { color: #cdd8c2; font-size: .84rem; margin-inline-end: .45rem; }
+.port-inventory strong { color: #fff2d6; font-size: .94rem; }
+.port-chart { padding: clamp(.85rem, 2.5vw, 1.5rem); }
+.port-tables { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.65rem, 2vw, 1.35rem); }
 .port-table { min-width: 0; }
-.port-table-title { margin-bottom: .45rem; }
-.port-table canvas,
-.port-map-covered {
-  display: block;
-  width: 100%;
-  aspect-ratio: 240 / 145;
-  height: auto;
-  border: 2px solid #bdab85;
-}
-.port-map-covered {
-  display: grid;
-  align-content: center;
-  text-align: center;
-  padding: .5rem;
-  background: repeating-linear-gradient(90deg, transparent 0 24%, #bdab8540 24.5%, transparent 25% 49.6%, #bdab8530 50%, transparent 50.4%, transparent 75%, #bdab8540 75.5%, transparent 76%),
-    linear-gradient(115deg, #314f45, #264940);
-}
-.port-map-covered span {
-  justify-self: center;
-  background: #204339;
-  padding: .1rem .35rem;
-  color: #e9dec4;
-  font: italic 1.04rem/1.2 var(--serif);
-}
-.port-map-key {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: .25rem 1.6rem;
-  margin: .9rem 0 0;
-  color: #f3ead4;
-  font-size: .88rem;
-}
-.port-map-key > span { display: inline-flex; gap: .5rem; align-items: center; }
-.port-map-key i { position: relative; display: inline-block; }
-.port-own-symbol { height: .6rem; width: .6rem; transform: rotate(45deg); background: var(--own); border: 1px solid #e1fae8; }
-.port-foe-symbol { height: .95rem; width: .73rem; border-left: 2px solid var(--foe); }
-.port-foe-symbol::after {
-  content: "";
+.port-table-title { color: #fff3d8; font: 400 clamp(1.15rem, 2.2vw, 1.4rem)/1.2 var(--serif); margin: 0 0 .45rem; }
+.port-tabletop { position: relative; border: 1px solid #a68c5d; box-shadow: 0 3px 6px #0e292966; }
+.port-chart-art { display: block; width: 100%; height: auto; }
+.port-rolled-label {
   position: absolute;
-  inset: 0 0 auto 0;
-  height: .52rem;
-  background: var(--foe);
-  clip-path: polygon(0 0, 100% 32%, 0 100%);
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  padding: .32rem .75rem;
+  white-space: nowrap;
+  color: #fae7bc;
+  background: #302a24e8;
+  border-block: 1px solid #a88b62;
+  font: italic clamp(1rem, 2.1vw, 1.3rem)/1.2 var(--serif);
 }
-@media (max-width: 520px) {
-  .port-table-title { font-size: 1.04rem; }
-  .port-tables { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
-  .port-table canvas, .port-map-covered { max-height: 10.5rem; object-fit: contain; background-color: #d3d9b8; }
-  .port-map-covered { background-color: #264940; }
+.port-reading { color: #eddcbb; font-size: .88rem; line-height: 1.35; margin-top: .45rem; }
+@media (max-width: 560px) {
+  .port-tables { grid-template-columns: 1fr; gap: 1rem; }
+  .port-table { width: min(100%, 22rem); margin-inline: auto; }
+  .port-supply-label b { font-size: .78rem; }
+  .port-supply-label small { font-size: .76rem; }
+  .port-inventory span, .port-inventory strong { display: block; }
 }

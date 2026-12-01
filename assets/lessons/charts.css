@@ -8,19 +8,19 @@
 .sailing-plot canvas {
   display: block;
   width: 100%;
-  height: clamp(245px, 33vw, 350px);
+  height: clamp(280px, 34vw, 375px);
 }
 .sailing-plot-key {
   display: flex;
   flex-wrap: wrap;
   gap: .35rem 1.15rem;
-  padding: .65rem clamp(.8rem, 2vw, 1.5rem);
+  padding: .6rem clamp(.8rem, 2vw, 1.5rem);
   border-top: 1px solid #416963;
   background: #123b3b;
-  font: 500 .85rem/1.5 var(--sans);
+  font: 500 .875rem/1.5 var(--sans);
 }
-.sailing-plot-key > span { display: inline-flex; gap: .4rem; align-items: center; }
-.sailing-plot-key i { display: inline-block; width: 1.2rem; height: 0; border-top: 2px solid; }
+.sailing-plot-key > span { display: inline-flex; gap: .45rem; align-items: center; }
+.sailing-plot-key i { display: inline-block; width: 1.3rem; height: 0; border-top: 2px solid; }
 .sailing-plot-key .plot-own { color: var(--own); }
 .sailing-plot-key .plot-foe { color: var(--foe); border-top-style: dashed; }
 .sailing-plot-key .plot-exit { color: var(--risk); border-top-style: dotted; }
