@@ -1,6 +1,6 @@
 # Ster i burta
 
-Polski przewodnik po manewrowaniu slupem w Sea of Thieves. Cztery lekcje z interaktywnym widokiem z góry i porównaniem decyzji za sterem.
+Polski atlas decyzji na slupie w Sea of Thieves. Dziesięć samodzielnych lekcji w czterech działach prowadzi od pierwszych zapasów do spotkania z galeonem. Każda lekcja ma własny adres.
 
 ## Podgląd lokalny
 
@@ -11,7 +11,7 @@ Otwórz `index.html` w przeglądarce lub uruchom `python3 -m http.server 8000` w
 - **GitHub Pages**. W ustawieniach repozytorium wybierz **Pages → Deploy from a branch**, gałąź zawierającą pliki strony i katalog **/(root)**. Plik `.nojekyll` wyłącza przetwarzanie przez Jekyll. [Dokumentacja GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 - **Cloudflare Pages**. Połącz repozytorium z projektem Pages, wybierz **Framework preset: None**, pozostaw **Build command** puste i ustaw **Build output directory** na `.`. [Dokumentacja Cloudflare Pages](https://developers.cloudflare.com/pages/framework-guides/deploy-anything/)
 
-Pliki strony to `index.html` oraz katalog `assets/`. Wszystkie odwołania do zasobów są względne, więc strona działa również pod ścieżką repozytorium w GitHub Pages.
+Pliki strony to `index.html` oraz katalogi `lekcje/` i `assets/`. Wszystkie odwołania do zasobów są względne, więc strona działa również pod ścieżką repozytorium w GitHub Pages.
 
 Rozgrywka w ćwiczeniach jest uproszczona. Okładka przedstawia slup pod cynobrowym żaglem przy tropikalnej wyspie. Oryginalną ilustrację do atlasu wygenerowano we wbudowanym ImageGen.
 

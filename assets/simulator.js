@@ -570,31 +570,46 @@
     new ResizeObserver(resize).observe(canvas);
   }
 
-  const template = document.getElementById("exercise-template");
-  const mounts = document.querySelectorAll("[data-scenario]");
-  mounts.forEach(root => {
-    root.append(template.content.cloneNode(true));
-    createExercise(root, scenarios[Number(root.dataset.scenario)]);
-  });
-
-  const chapterLinks = [...document.querySelectorAll(".contents li a")];
-  const chapters = [...document.querySelectorAll(".chapter")];
-  let pendingScroll = false;
-  function showCurrentChapter() {
-    const threshold = window.innerHeight * .42;
-    const activeIndex = chapters.findLastIndex(chapter => chapter.getBoundingClientRect().top <= threshold);
-    chapterLinks.forEach((link, index) => {
-      if (index === activeIndex) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-    });
-    pendingScroll = false;
-  }
-  function scheduleCurrentChapter() {
-    if (pendingScroll) return;
-    pendingScroll = true;
-    requestAnimationFrame(showCurrentChapter);
-  }
-  window.addEventListener("scroll", scheduleCurrentChapter, { passive: true });
-  window.addEventListener("resize", scheduleCurrentChapter);
-  showCurrentChapter();
+  const root = document.querySelector("[data-scenario]");
+  root.innerHTML = `
+    <div class="exercise-brief">
+      <p class="eyebrow exercise-kicker">Ćwiczenie</p>
+      <h2 class="helm-question" data-field="question"></h2>
+      <p data-field="situation"></p>
+      <div class="st-choices" role="group" aria-label="Wybierz manewr">
+        <button class="button exercise-choice" type="button" aria-pressed="false" data-move="0"></button>
+        <button class="button exercise-choice" type="button" aria-pressed="false" data-move="1"></button>
+        <button class="button exercise-choice" type="button" aria-pressed="false" data-move="2"></button>
+      </div>
+    </div>
+    <figure class="st-chart">
+      <canvas role="img"></canvas>
+      <figcaption class="st-map-caption">
+        <span class="st-key"><span class="st-key-line st-you-key" aria-hidden="true"></span>Twój slup</span>
+        <span class="st-key"><span class="st-key-line st-foe-key" aria-hidden="true"></span><span data-field="foe"></span></span>
+        <span class="st-key"><span class="st-key-sector" aria-hidden="true"></span>Sektor dział</span>
+      </figcaption>
+    </figure>
+    <div class="exercise-controls">
+      <div class="st-now" aria-live="polite">
+        <span class="st-status-label">Kąt do strzału</span>
+        <strong data-field="sight"></strong>
+        <span class="st-reason" data-field="reason"></span>
+      </div>
+      <section class="st-playback" aria-label="Przebieg wybranego manewru" hidden>
+        <div class="st-player">
+          <button class="button playback-button" data-action="play" type="button"></button>
+          <div class="st-scrub">
+            <label>Czas symulacji <output></output></label>
+            <div class="st-timeline" aria-hidden="true"></div>
+            <input class="st-time" type="range" min="0" max="200" value="0" step="1">
+          </div>
+        </div>
+        <div class="st-result" aria-live="polite" hidden>
+          <p class="st-totals" data-field="totals"></p>
+          <p data-field="feedback"></p>
+        </div>
+      </section>
+    </div>`;
+  createExercise(root, scenarios[Number(root.dataset.scenario)]);
 })();

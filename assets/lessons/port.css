@@ -1,0 +1,101 @@
+.port-store,
+.port-chart {
+  color: #faefd7;
+  background: url("../paper-grain.png"), linear-gradient(120deg, #173e3a, var(--chart));
+  padding: clamp(.85rem, 3vw, 1.65rem);
+  font-family: var(--sans);
+}
+.port-board-title,
+.port-table-title {
+  color: #faefd7;
+  font: 400 clamp(1.05rem, 2.1vw, 1.35rem)/1.2 var(--serif);
+  margin: 0;
+}
+.port-board-title { text-align: center; }
+.port-shelves {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .45rem;
+  max-width: 33rem;
+  margin: .55rem auto 1.15rem;
+}
+.port-supply {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  padding: .2rem .1rem .5rem;
+  border-bottom: 2px solid #799280;
+}
+.port-supply.port-picked { border-bottom-color: var(--risk); }
+.port-supply canvas { display: block; width: min(100%, 7.7rem); height: auto; }
+.port-supply strong { color: #fbf1d8; font: 400 clamp(1.05rem, 2.4vw, 1.38rem)/1.3 var(--serif); }
+.port-supply > span { color: #d3ddc8; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.port-inventory {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem;
+  margin-inline: auto;
+  max-width: 33rem;
+}
+.port-inventory p { padding: .15rem 0 .15rem .65rem; border-left: 2px solid #c6a567; }
+.port-inventory span { display: block; font-size: .85rem; line-height: 1.35; color: #d3ddc8; }
+.port-inventory strong { font-size: .95rem; font-weight: 650; color: #fff3d4; }
+.port-tables {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.5rem, 2vw, 1.4rem);
+  max-width: 44rem;
+  margin: 0 auto;
+}
+.port-table { min-width: 0; }
+.port-table-title { margin-bottom: .45rem; }
+.port-table canvas,
+.port-map-covered {
+  display: block;
+  width: 100%;
+  aspect-ratio: 240 / 145;
+  height: auto;
+  border: 2px solid #bdab85;
+}
+.port-map-covered {
+  display: grid;
+  align-content: center;
+  text-align: center;
+  padding: .5rem;
+  background: repeating-linear-gradient(90deg, transparent 0 24%, #bdab8540 24.5%, transparent 25% 49.6%, #bdab8530 50%, transparent 50.4%, transparent 75%, #bdab8540 75.5%, transparent 76%),
+    linear-gradient(115deg, #314f45, #264940);
+}
+.port-map-covered span {
+  justify-self: center;
+  background: #204339;
+  padding: .1rem .35rem;
+  color: #e9dec4;
+  font: italic 1.04rem/1.2 var(--serif);
+}
+.port-map-key {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .25rem 1.6rem;
+  margin: .9rem 0 0;
+  color: #f3ead4;
+  font-size: .88rem;
+}
+.port-map-key > span { display: inline-flex; gap: .5rem; align-items: center; }
+.port-map-key i { position: relative; display: inline-block; }
+.port-own-symbol { height: .6rem; width: .6rem; transform: rotate(45deg); background: var(--own); border: 1px solid #e1fae8; }
+.port-foe-symbol { height: .95rem; width: .73rem; border-left: 2px solid var(--foe); }
+.port-foe-symbol::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: .52rem;
+  background: var(--foe);
+  clip-path: polygon(0 0, 100% 32%, 0 100%);
+}
+@media (max-width: 520px) {
+  .port-table-title { font-size: 1.04rem; }
+  .port-tables { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+  .port-table canvas, .port-map-covered { max-height: 10.5rem; object-fit: contain; background-color: #d3d9b8; }
+  .port-map-covered { background-color: #264940; }
+}
